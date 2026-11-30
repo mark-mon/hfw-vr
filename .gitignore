@@ -1,0 +1,7 @@
+build/
+*.obj
+*.pdb
+*.dll
+*.exe
+*.tgz
+*.zip
