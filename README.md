@@ -84,6 +84,14 @@ recording from the Debug page (`hfwvr_recordings\rec_*.mp4 + .csv + .json`).
 See [docs/BUILDING.md](docs/BUILDING.md). Notes on the game's internals found while making the mod are in
 [docs/FINDINGS.md](docs/FINDINGS.md); the change history is in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
+## License
+
+HFWVR is free software, licensed under the **GNU General Public License v3.0 or later** (see [LICENSE](LICENSE)).
+If you use or adapt this code in a project you distribute, that project must be released under the GPL as well, with
+its source code.
+
+The third-party components below keep their own licences (all compatible with GPLv3).
+
 ## Third-party code
 
 - [MinHook](third_party/minhook/LICENSE.txt) (BSD 2-clause)
