@@ -2298,7 +2298,7 @@ void NativePresent(ID3D12Resource* bb, uint32_t eyeW, uint32_t eyeH) {
                 layers[layerCount++] = reinterpret_cast<const XrCompositionLayerBaseHeader*>(&sq[e]);
             }
             static long s_n = 0;
-            if (s_n++ % 900 == 0) LOG("Native stereo: scripted camera -> theater screen");
+            if (s_n++ % 900 == 0) LOG("Synced sequential stereo: scripted camera -> theater screen");
         } else {
         proj.space = g_localSpace;
         proj.viewCount = 2;
@@ -2325,7 +2325,7 @@ void NativePresent(ID3D12Resource* bb, uint32_t eyeW, uint32_t eyeH) {
         const auto& r = nf.views[1];
         float dx = r.pose.position.x - l.pose.position.x, dy = r.pose.position.y - l.pose.position.y,
               dz = r.pose.position.z - l.pose.position.z;
-        LOG("Native stereo: %llu frames, eyes filled %d, eye order mismatches %llu (waited %llu, one eye only %llu), IPD %.1f mm, FOV %.1f x %.1f deg",
+        LOG("Synced sequential stereo: %llu frames, eyes filled %d, eye order mismatches %llu (waited %llu, one eye only %llu), IPD %.1f mm, FOV %.1f x %.1f deg",
             (unsigned long long)g_nativeFrames, nf.filled, (unsigned long long)g_eyeMismatch, (unsigned long long)g_eyeWaits,
             (unsigned long long)g_eyeMissing,
             sqrtf(dx * dx + dy * dy + dz * dz) * 1000.f, (l.fov.angleRight - l.fov.angleLeft) * 57.2958f,
@@ -2631,7 +2631,7 @@ void NativePresentThreaded(ID3D12Resource* bb, uint32_t eyeW, uint32_t eyeH) {
         const auto& r = pb.views[1];
         float dx = r.pose.position.x - l.pose.position.x, dy = r.pose.position.y - l.pose.position.y,
               dz = r.pose.position.z - l.pose.position.z;
-        LOG("Native stereo (headset pacing): %llu pairs, eyes filled %d, eye order mismatches %llu (waited %llu, one eye only %llu), IPD %.1f mm, FOV %.1f x %.1f deg",
+        LOG("Synced sequential stereo (headset pacing): %llu pairs, eyes filled %d, eye order mismatches %llu (waited %llu, one eye only %llu), IPD %.1f mm, FOV %.1f x %.1f deg",
             (unsigned long long)g_nativeFrames, pb.filled, (unsigned long long)g_eyeMismatch, (unsigned long long)g_eyeWaits,
             (unsigned long long)g_eyeMissing, sqrtf(dx * dx + dy * dy + dz * dz) * 1000.f,
             (l.fov.angleRight - l.fov.angleLeft) * 57.2958f, (l.fov.angleUp - l.fov.angleDown) * 57.2958f);

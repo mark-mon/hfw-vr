@@ -339,7 +339,7 @@ bool NativeActive() { return g_active.load(std::memory_order_relaxed); }
 bool WarpActive() { return g_active.load(std::memory_order_relaxed) && g_mode.load(std::memory_order_relaxed) == 4; }  // AltEye: every present is its own frame
 void SetStereoMode(int vrMode) {
     g_mode = vrMode == 2 ? 2 : vrMode == 3 ? 4 : 0;
-    LOG("STEREO: VRMode %d -> %s", vrMode, g_mode == 2 ? "synchronized native stereo (clock held for the right eye)" : g_mode ? "alternate eye per frame" : "stereo off");
+    LOG("STEREO: VRMode %d -> %s", vrMode, g_mode == 2 ? "Synced Sequential stereo (clock held for the right eye)" : g_mode ? "alternate eye per frame" : "stereo off");
 }
 void SetNativeMode(bool on) { SetStereoMode(on ? 2 : 0); }
 

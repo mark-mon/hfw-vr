@@ -29,9 +29,10 @@ static const char* kDefaultConfig =
     "\n"
     "# Flat   = the game on a virtual screen in front of you\n"
     "# Mono   = head-tracked: the game camera follows the headset and fills your view (same image in both eyes)\n"
-    "# Native = full stereo: in gameplay each eye is rendered from its own position (about twice the GPU cost)\n"
+    "# SyncedSequential = stereo: each eye rendered from its own position on two consecutive game frames, the game\n"
+    "#   clock held for the second, both sent together (about twice the GPU cost). Native is accepted as the old name.\n"
     "# F8 recenters.\n"
-    "VRMode = Flat\n"
+    "VRMode = SyncedSequential\n"
     "# Head position moves the camera too (1) or rotation only (0)\n"
     "PositionTracking = 1\n"
     "# Game units per meter of head movement\n"
@@ -40,13 +41,13 @@ static const char* kDefaultConfig =
     "PoseLatencyFrames = 2\n"
     "# Render a slightly wider field of view than the headset (e.g. 1.1) to hide edges during reprojection\n"
     "FovScale = 1.0\n"
-    "# Render resolution per eye in Mono / Native, relative to the headset's recommended size (1.0 = 100 %;\n"
+    "# Render resolution per eye in Mono / Synced Sequential, relative to the headset's recommended size (1.0 = 100 %;\n"
     "# lower = faster, higher = sharper). The game window is resized to that (the desktop view is cropped).\n"
     "# 0 = leave the game's own resolution. RenderWidth / RenderHeight > 0 set the per-eye size directly.\n"
     "RenderScale = 1.0\n"
     "RenderWidth = 0\n"
     "RenderHeight = 0\n"
-    "# Native: ghosting fix for DLSS and FSR 3 (per-eye upscaler history, per-eye camera history and motion vectors,\n"
+    "# Synced Sequential: ghosting fix for DLSS and FSR 3 (per-eye upscaler history, per-eye camera history and motion vectors,\n"
     "# same jitter for both eyes, motion vectors rebuilt by the mod). Removes the halo around characters and the\n"
     "# one-eye noise when moving the head. 1 = on (default since 0.9.2; the old DlssGhostingFix key is ignored).\n"
     "DlssGhostingFixV2 = 1\n"
@@ -57,9 +58,9 @@ static const char* kDefaultConfig =
     "# DLSS model (preset): Default (the game's / driver's choice); C, D, E, F (CNN models of the game's DLSS 3.5 DLL);\n"
     "# J, K (transformer), L, M (DLSS 4.5) need a newer nvngx_dlss.dll (310+, e.g. the NVIDIA app's DLSS override)\n"
     "DlssPreset = Default\n"
-    "# Stereo motion vector fix for DLSS in Native stereo: Wind (default: everything that moves per frame), Full, Basic, Off\n"
+    "# Stereo motion vector fix for DLSS in Synced Sequential stereo: Wind (default: everything that moves per frame), Full, Basic, Off\n"
     "MotionRebuild = Wind\n"
-    "# Frame pacing in Native stereo. XrPacing: Headset (default: every headset refresh gets the newest stereo pair with\n"
+    "# Frame pacing in Synced Sequential stereo. XrPacing: Headset (default: every headset refresh gets the newest stereo pair with\n"
     "# the head pose it was drawn with - smooth head motion) or Game (one OpenXR frame per stereo pair, old behaviour).\n"
     "XrPacing = Headset\n"
     "# StereoPairRate: steady pacing of the game. Half = one stereo pair every 2 headset refreshes (45 pairs/s on a 90 Hz\n"
@@ -84,7 +85,7 @@ static const char* kDefaultConfig =
     "FoveatedDlssSize = 0.6\n"
     "# Foveated DLSS periphery: 1 = smoothed by a light TAA, 0 = plain upscale of the render image (cheaper)\n"
     "FoveatedDlssTaa = 1\n"
-    "# Fixed foveated rendering (variable rate shading) in Mono / Native: full detail in the middle, coarser shading\n"
+    "# Fixed foveated rendering (variable rate shading) in Mono / Synced Sequential: full detail in the middle, coarser shading\n"
     "# towards the edges. Radii as a fraction of the half height; outer rate 2x2 or 4x4. Off by default: in Crimson Desert\n"
     "# it gains only ~3 % (most of the frame is compute work, which VRS does not touch).\n"
     "FoveatedRendering = 0\n"
@@ -99,7 +100,7 @@ static const char* kDefaultConfig =
     "ScreenWidth = 3.2\n"
     "ScreenVerticalOffset = 0.0\n"
     "\n"
-    "# HUD on its own layer (1) or baked into the 3D image (0). In Mono / Native the HUD floats on a panel in front of\n"
+    "# HUD on its own layer (1) or baked into the 3D image (0). In Mono / Synced Sequential the HUD floats on a panel in front of\n"
     "# you (distance / width / height offset in meters); in Flat and in menus it is drawn on the screen as before.\n"
     "HudLayer = 1\n"
     "HudDistance = 1.5\n"
@@ -347,10 +348,10 @@ void LoadConfig() {
             std::string m = Lower(val);
             if (m == "flat" || m == "0") c.vrMode = 0;
             else if (m == "mono" || m == "1") c.vrMode = 1;
-            else if (m == "native" || m == "2") c.vrMode = 2;
+            else if (m == "syncedsequential" || m == "synced" || m == "native" || m == "2") c.vrMode = 2;   // 1.0rc2 name
             else if (m == "devwarp" || m == "alteye" || m == "aer") c.vrMode = 3;  // HFWVR: alternate eye per frame  // frame warp: development only (ghosts moving characters, Nov 10)
-            else if (m == "warp" || m == "3") { c.vrMode = 2; LOG("config.txt:%d: VRMode Warp is not available in this release; using Native", lineNo); }
-            else LOG("config.txt:%d: VRMode '%s' unknown (Flat, Mono, Native); using Flat", lineNo, val.c_str());
+            else if (m == "warp" || m == "3") { c.vrMode = 2; LOG("config.txt:%d: VRMode Warp is not available in this release; using SyncedSequential", lineNo); }
+            else { c.vrMode = 2; LOG("config.txt:%d: VRMode '%s' unknown (Flat, Mono, SyncedSequential); using SyncedSequential", lineNo, val.c_str()); }
         }
         else if (key == "positiontracking") c.positionTracking = ParseBool(val);
         else if (key == "jittersync") c.jitterSync = atoi(val.c_str()) != 0;
@@ -408,7 +409,7 @@ void LoadConfig() {
         "LoadAsiPlugins=%d ChainLoad=%zu VerboseLog=%d",
         g_config.enabled, g_config.screenDistance, g_config.screenWidth, g_config.screenVerticalOffset,
         g_config.recenterKey, g_config.loadAsiPlugins, g_config.chainLoad.size(), g_config.verboseLog);
-    static const char* kModes[] = {"Flat", "Mono", "Native", "AltEye"};
+    static const char* kModes[] = {"Flat", "Mono", "SyncedSequential", "AltEye"};
     LOG("Config: VROutput=%d VRMode=%s PositionTracking=%d WorldScale=%.2f PoseLatencyFrames=%d FovScale=%.2f",
         g_config.vrOutput, kModes[g_config.vrMode], g_config.positionTracking, g_config.worldScale, g_config.poseLatencyFrames,
         g_config.fovScale);

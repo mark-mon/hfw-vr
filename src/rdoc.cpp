@@ -54,7 +54,7 @@ DWORD WINAPI TriggerThread(LPVOID) {
             // two frames: in Native stereo that is one frame per eye, so captures of two states can be compared
             // eye for eye (the right eye's frame runs with the game clock frozen)
             frames = 2;
-            LOG("RenderDoc: F7 pressed (capturing 2 frames: left and right eye in Native)");
+            LOG("RenderDoc: F7 pressed (capturing 2 frames: left and right eye in Synced Sequential)");
             MessageBeep(MB_OK);
         }
         DeleteFileW(done.c_str());

@@ -16,7 +16,7 @@ struct Config {
     // VRMode: 0 = Flat (game on a virtual screen, quad layer); 1 = Mono (head-tracked: the game camera follows the
     // headset and renders its field of view; both eyes see the same image on a projection layer); 2 = Native
     // (per-eye stereo rendering in gameplay). config.txt accepts the names or numbers. Default: Native.
-    int vrMode = 0;   // HFWVR stage 1: Flat until camera + stereo exist
+    int vrMode = 2;   // 1.0rc2: Synced Sequential stereo by default (was Flat: a missing config gave no stereo)
     bool positionTracking = true;
     bool jitterSync = true;              // HFWVR: both eyes of a tick get the same TAA / DLSS jitter, one phase per tick (jittersync)
     float jitterSyncSign[2] = {1, -1};   // pixel -> NDC signs of the projection offset (test 083; 0 = that axis not synced)

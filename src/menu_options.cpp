@@ -33,12 +33,14 @@ void SyncFirstPerson() { s_fp = vr::g_config.firstPerson ? "On" : "Off"; }
 namespace {
 
 vrkit::menu::Placement g_place;  // where the menu panel appears (World / Head anchor)
-std::string g_vrMode;  // "Flat" / "Mono" / "Native", mirrors g_config.vrMode
+std::string g_vrMode;  // "Flat" / "Mono" / "SyncedSequential", mirrors g_config.vrMode
 
-const char* ModeName(int m) { return m == 3 ? "AltEye" : m == 2 ? "Native" : m == 1 ? "Mono" : "Flat"; }
+// 1.0rc2: mode 2 is SYNCED SEQUENTIAL stereo (eyes on consecutive game frames, clock held for the second), not
+// single-frame native stereo - named so in the menu, config and log (sharedtools getting_started "Stereo methods").
+const char* ModeName(int m) { return m == 3 ? "AltEye" : m == 2 ? "SyncedSequential" : m == 1 ? "Mono" : "Flat"; }
 
 void ApplyMode() {
-    int m = g_vrMode == "AltEye" ? 3 : g_vrMode == "Native" ? 2 : g_vrMode == "Mono" ? 1 : 0;
+    int m = g_vrMode == "AltEye" ? 3 : (g_vrMode == "SyncedSequential" || g_vrMode == "Native") ? 2 : g_vrMode == "Mono" ? 1 : 0;
     vr::g_config.vrMode = m;
     stereo_render::SetStereoMode(m);
     LOG("Menu: VRMode -> %s", ModeName(m));
@@ -56,14 +58,15 @@ void Register() {
     // ---- VR (HFWVR: only what works in Crimson Desert so far; DLSS / foveation / game patches come back when implemented)
     o.AddAction("VR", "Recenter view", [] { xr::RequestRecenter(); },
                 "Make the current head position the centre (same as F8).");
-    auto& mode = o.AddChoice("VR", "VRMode", "VR mode", &g_vrMode, {"Flat", "Mono", "Native"},
-                             "Flat: the game on a screen. Mono: head-tracked, same image in both eyes. Native: each eye "
-                             "rendered by the game with its own camera; game frames alternate left / right with the game "
-                             "clock held for the right eye (both eyes show the same moment; VR rate = game rate / 2).",
+    auto& mode = o.AddChoice("VR", "VRMode", "VR mode", &g_vrMode, {"Flat", "Mono", "SyncedSequential"},
+                             "Flat: the game on a screen. Mono: head-tracked, same image in both eyes.\n"
+                             "Synced Sequential: stereo - each eye rendered by the game with its own camera on two "
+                             "consecutive game frames, the game clock held for the second, both sent together (both eyes "
+                             "show the same moment; stereo pairs = game fps / 2).",
                              [] { ApplyMode(); });
-    mode.choiceLabels = {"Flat screen", "Mono (head-tracked)", "Native stereo"};
+    mode.choiceLabels = {"Flat screen", "Mono (head-tracked)", "Synced Sequential stereo"};
     o.AddFloat("VR", "RenderScale", "Render resolution", &c.renderScale, 0.f, 2.f, 0.05f, 2,
-               "Per-eye resolution in Mono / Native, relative to the headset's recommended size (1.00 = 100 %). "
+               "Per-eye resolution in Mono / Synced Sequential, relative to the headset's recommended size (1.00 = 100 %). "
                "Lower = faster, higher = sharper. 0 = keep the game's own resolution. Applied within a second.");
     o.AddFloat("VR", "WorldScale", "World scale", &c.worldScale, 0.1f, 10.f, 0.05f, 2,
                "Meters of game world per meter of head movement and eye separation. Bigger = you feel smaller.");
@@ -75,7 +78,7 @@ void Register() {
     // ---- Foveated rendering (VRS)
     o.AddBool("Foveation", "FoveatedRendering", "Foveated rendering", &c.foveatedRendering,
               "Shades the edges of each eye image at a lower rate (variable rate shading): faster, the centre stays "
-              "sharp. Mono / Native only.");
+              "sharp. Mono / Synced Sequential only.");
     o.AddFloat("Foveation", "FoveatedInner", "Foveated: full-detail radius", &c.foveatedInner, 0.05f, 2.f, 0.05f, 2,
                "Radius of the full-detail centre, as a fraction of the half height of the eye image.");
     o.AddFloat("Foveation", "FoveatedMiddle", "Foveated: half-rate radius", &c.foveatedMiddle, 0.05f, 3.f, 0.05f, 2,
@@ -112,7 +115,7 @@ void Register() {
     static std::string s_mv;
     s_mv = c.motionRebuild >= 4 ? "Wind" : c.motionRebuild == 3 ? "Full" : c.motionRebuild == 2 ? "Basic" : "Off";
     auto& mvc = o.AddChoice("DLSS", "MotionRebuild", "Stereo motion vector fix", &s_mv, {"Wind", "Full", "Basic", "Off"},
-                            "Native stereo renders left and right on alternate game frames, so the game's motion vectors "
+                            "Synced Sequential stereo renders left and right on consecutive game frames, so the game's motion vectors "
                             "point to the other eye. The fix rebuilds them per eye so DLSS blends each eye with its own "
                             "previous frame (sharper, less ghosting). Full also keeps moving characters right in the "
                             "second eye. Full + wind also adds the motion of things the game animates every rendered frame (grass and leaves in the wind) from both eyes' frames. Off: the game's vectors (for comparison).",

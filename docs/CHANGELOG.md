@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0rc2 (2026-12-02)
+- The stereo mode is named for what it is: **Synced Sequential** (menu, config `VRMode = SyncedSequential`, log).
+  The old value `Native` is still accepted.
+- Synced Sequential is now the default: without a config file (or without a VRMode line) the mod used to start in
+  Flat mode, so testers who copied only the DLLs got no stereo.
+
 ## 1.0rc1 (2026-11-30)
 First release candidate. Contents of the development builds below, plus: no developer paths in the defaults.
 Known issue: first person + native stereo can make a plant right next to the camera throw spikes (eye offset in the

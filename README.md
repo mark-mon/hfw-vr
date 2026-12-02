@@ -8,8 +8,11 @@ exe and talks to your headset through OpenXR (SteamVR).
 
 ## Features
 
-- **Full native stereo**: each eye is rendered by the game with its own camera (not alternate-eye rendering), with the
-  game clock held for the second eye so both eyes show the same moment.
+- **Synced Sequential stereo** (praydog's "synchronized sequential"): each eye is rendered by the game with its own
+  camera on two consecutive game frames; the game clock is held for the second frame and the camera state shared, so
+  both eyes show exactly the same moment, and both images go to the headset together as one stereo frame. Not
+  alternate-eye rendering (no eye shows an older moment, nothing is reprojected); the cost is one stereo pair per two
+  game frames (90 game fps = 45 pairs).
 - **Per-eye DLSS** with a stereo motion-vector fix, DLSS model (preset) selection, optional sharpening.
 - **Foveated rendering** (variable rate shading) and **foveated DLSS** for performance.
 - **HUD on its own panel**, placed in the room or following your head; while aiming it moves onto your aim.
@@ -34,8 +37,8 @@ exe and talks to your headset through OpenXR (SteamVR).
 
 1. Copy `dxgi.dll` and `openxr_loader.dll` (and optionally `dxgi.pdb`, for readable crash logs) next to
    `HorizonForbiddenWest.exe`.
-2. Optional: copy the included `hfwvr_config.txt` there too (it only sets VR mode Native, render scale 1.0 and the
-   HUD panel; everything else uses defaults and can be changed in the menu).
+2. Optional: copy the included `hfwvr_config.txt` there too (VR mode Synced Sequential, render scale 1.0, HUD panel;
+   without it the mod writes a default one, also in Synced Sequential stereo).
 3. Start SteamVR, then the game.
 
 To uninstall, delete `dxgi.dll`, `openxr_loader.dll`, `dxgi.pdb` and the `hfwvr_*` files / folders from the game
@@ -55,7 +58,7 @@ default, LB / RB (keyboard PageUp / PageDown) to change pages, B to close.
 
 ## Menu pages
 
-- **VR**: recenter, VR mode (Flat / Mono / Native), render resolution, world scale, field of view, head position
+- **VR**: recenter, VR mode (Flat / Mono / Synced Sequential), render resolution, world scale, field of view, head position
   tracking, headset pacing, stereo pair rate.
 - **Performance**: DLSS (model, stereo motion vector fix, sharpening) and Foveation (foveated rendering, foveated DLSS).
 - **Game**: camera (first / third person) and its Shift + button toggle, bow aim with, Focus look with, crosshair
@@ -68,8 +71,9 @@ default, LB / RB (keyboard PageUp / PageDown) to change pages, B to close.
 
 ## Known issues
 
-- **First person, native stereo**: a plant very close to the camera can sometimes throw long spikes ("glitchy
-  streaks") for a moment. It is caused by the eye offset in the game camera; Mono does not show it. Not fixed in 1.0rc1.
+- **First person, Synced Sequential stereo**: a plant very close to the camera can sometimes throw long spikes ("glitchy
+  streaks") for a moment. It is caused by the eye offset in the game camera (the second frame of a pair moves the camera by the eye distance
+  in zero time); Mono does not show it. Not fixed yet.
 - Cutscenes and conversations use the game's own cameras; they are shown in the headset like gameplay.
 - Bow and Focus aiming with head / controller was tuned on Valve Index controllers; other controllers should work but
   are less tested.
